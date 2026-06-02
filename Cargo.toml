@@ -1,6 +1,6 @@
 [package]
 name = "symbiotic-relay-client"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
 authors = ["Symbiotic Team <hello@symbiotic.fi>"]
 description = "Rust gRPC client for Symbiotic Relay"
