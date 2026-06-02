@@ -636,11 +636,23 @@ impl serde::Serialize for GetAggregationProofsByEpochRequest {
         if self.epoch != 0 {
             len += 1;
         }
+        if self.page_size != 0 {
+            len += 1;
+        }
+        if !self.from.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("api.proto.v1.GetAggregationProofsByEpochRequest", len)?;
         if self.epoch != 0 {
             #[allow(clippy::needless_borrow)]
             #[allow(clippy::needless_borrows_for_generic_args)]
             struct_ser.serialize_field("epoch", ToString::to_string(&self.epoch).as_str())?;
+        }
+        if self.page_size != 0 {
+            struct_ser.serialize_field("pageSize", &self.page_size)?;
+        }
+        if !self.from.is_empty() {
+            struct_ser.serialize_field("from", &self.from)?;
         }
         struct_ser.end()
     }
@@ -653,11 +665,16 @@ impl<'de> serde::Deserialize<'de> for GetAggregationProofsByEpochRequest {
     {
         const FIELDS: &[&str] = &[
             "epoch",
+            "page_size",
+            "pageSize",
+            "from",
         ];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
             Epoch,
+            PageSize,
+            From,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -680,6 +697,8 @@ impl<'de> serde::Deserialize<'de> for GetAggregationProofsByEpochRequest {
                     {
                         match value {
                             "epoch" => Ok(GeneratedField::Epoch),
+                            "pageSize" | "page_size" => Ok(GeneratedField::PageSize),
+                            "from" => Ok(GeneratedField::From),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -700,6 +719,8 @@ impl<'de> serde::Deserialize<'de> for GetAggregationProofsByEpochRequest {
                     V: serde::de::MapAccess<'de>,
             {
                 let mut epoch__ = None;
+                let mut page_size__ = None;
+                let mut from__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Epoch => {
@@ -710,10 +731,26 @@ impl<'de> serde::Deserialize<'de> for GetAggregationProofsByEpochRequest {
                                 Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
                             ;
                         }
+                        GeneratedField::PageSize => {
+                            if page_size__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("pageSize"));
+                            }
+                            page_size__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::From => {
+                            if from__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("from"));
+                            }
+                            from__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(GetAggregationProofsByEpochRequest {
                     epoch: epoch__.unwrap_or_default(),
+                    page_size: page_size__.unwrap_or_default(),
+                    from: from__.unwrap_or_default(),
                 })
             }
         }
@@ -731,9 +768,15 @@ impl serde::Serialize for GetAggregationProofsByEpochResponse {
         if !self.aggregation_proofs.is_empty() {
             len += 1;
         }
+        if !self.next_from.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("api.proto.v1.GetAggregationProofsByEpochResponse", len)?;
         if !self.aggregation_proofs.is_empty() {
             struct_ser.serialize_field("aggregationProofs", &self.aggregation_proofs)?;
+        }
+        if !self.next_from.is_empty() {
+            struct_ser.serialize_field("nextFrom", &self.next_from)?;
         }
         struct_ser.end()
     }
@@ -747,11 +790,14 @@ impl<'de> serde::Deserialize<'de> for GetAggregationProofsByEpochResponse {
         const FIELDS: &[&str] = &[
             "aggregation_proofs",
             "aggregationProofs",
+            "next_from",
+            "nextFrom",
         ];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
             AggregationProofs,
+            NextFrom,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -774,6 +820,7 @@ impl<'de> serde::Deserialize<'de> for GetAggregationProofsByEpochResponse {
                     {
                         match value {
                             "aggregationProofs" | "aggregation_proofs" => Ok(GeneratedField::AggregationProofs),
+                            "nextFrom" | "next_from" => Ok(GeneratedField::NextFrom),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -794,6 +841,7 @@ impl<'de> serde::Deserialize<'de> for GetAggregationProofsByEpochResponse {
                     V: serde::de::MapAccess<'de>,
             {
                 let mut aggregation_proofs__ = None;
+                let mut next_from__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::AggregationProofs => {
@@ -802,10 +850,17 @@ impl<'de> serde::Deserialize<'de> for GetAggregationProofsByEpochResponse {
                             }
                             aggregation_proofs__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::NextFrom => {
+                            if next_from__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("nextFrom"));
+                            }
+                            next_from__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(GetAggregationProofsByEpochResponse {
                     aggregation_proofs: aggregation_proofs__.unwrap_or_default(),
+                    next_from: next_from__.unwrap_or_default(),
                 })
             }
         }
@@ -2095,11 +2150,23 @@ impl serde::Serialize for GetSignatureRequestIDsByEpochRequest {
         if self.epoch != 0 {
             len += 1;
         }
+        if self.page_size != 0 {
+            len += 1;
+        }
+        if !self.from.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("api.proto.v1.GetSignatureRequestIDsByEpochRequest", len)?;
         if self.epoch != 0 {
             #[allow(clippy::needless_borrow)]
             #[allow(clippy::needless_borrows_for_generic_args)]
             struct_ser.serialize_field("epoch", ToString::to_string(&self.epoch).as_str())?;
+        }
+        if self.page_size != 0 {
+            struct_ser.serialize_field("pageSize", &self.page_size)?;
+        }
+        if !self.from.is_empty() {
+            struct_ser.serialize_field("from", &self.from)?;
         }
         struct_ser.end()
     }
@@ -2112,11 +2179,16 @@ impl<'de> serde::Deserialize<'de> for GetSignatureRequestIDsByEpochRequest {
     {
         const FIELDS: &[&str] = &[
             "epoch",
+            "page_size",
+            "pageSize",
+            "from",
         ];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
             Epoch,
+            PageSize,
+            From,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -2139,6 +2211,8 @@ impl<'de> serde::Deserialize<'de> for GetSignatureRequestIDsByEpochRequest {
                     {
                         match value {
                             "epoch" => Ok(GeneratedField::Epoch),
+                            "pageSize" | "page_size" => Ok(GeneratedField::PageSize),
+                            "from" => Ok(GeneratedField::From),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -2159,6 +2233,8 @@ impl<'de> serde::Deserialize<'de> for GetSignatureRequestIDsByEpochRequest {
                     V: serde::de::MapAccess<'de>,
             {
                 let mut epoch__ = None;
+                let mut page_size__ = None;
+                let mut from__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Epoch => {
@@ -2169,10 +2245,26 @@ impl<'de> serde::Deserialize<'de> for GetSignatureRequestIDsByEpochRequest {
                                 Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
                             ;
                         }
+                        GeneratedField::PageSize => {
+                            if page_size__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("pageSize"));
+                            }
+                            page_size__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::From => {
+                            if from__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("from"));
+                            }
+                            from__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(GetSignatureRequestIDsByEpochRequest {
                     epoch: epoch__.unwrap_or_default(),
+                    page_size: page_size__.unwrap_or_default(),
+                    from: from__.unwrap_or_default(),
                 })
             }
         }
@@ -2190,9 +2282,15 @@ impl serde::Serialize for GetSignatureRequestIDsByEpochResponse {
         if !self.request_ids.is_empty() {
             len += 1;
         }
+        if !self.next_from.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("api.proto.v1.GetSignatureRequestIDsByEpochResponse", len)?;
         if !self.request_ids.is_empty() {
             struct_ser.serialize_field("requestIds", &self.request_ids)?;
+        }
+        if !self.next_from.is_empty() {
+            struct_ser.serialize_field("nextFrom", &self.next_from)?;
         }
         struct_ser.end()
     }
@@ -2206,11 +2304,14 @@ impl<'de> serde::Deserialize<'de> for GetSignatureRequestIDsByEpochResponse {
         const FIELDS: &[&str] = &[
             "request_ids",
             "requestIds",
+            "next_from",
+            "nextFrom",
         ];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
             RequestIds,
+            NextFrom,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -2233,6 +2334,7 @@ impl<'de> serde::Deserialize<'de> for GetSignatureRequestIDsByEpochResponse {
                     {
                         match value {
                             "requestIds" | "request_ids" => Ok(GeneratedField::RequestIds),
+                            "nextFrom" | "next_from" => Ok(GeneratedField::NextFrom),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -2253,6 +2355,7 @@ impl<'de> serde::Deserialize<'de> for GetSignatureRequestIDsByEpochResponse {
                     V: serde::de::MapAccess<'de>,
             {
                 let mut request_ids__ = None;
+                let mut next_from__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::RequestIds => {
@@ -2261,10 +2364,17 @@ impl<'de> serde::Deserialize<'de> for GetSignatureRequestIDsByEpochResponse {
                             }
                             request_ids__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::NextFrom => {
+                            if next_from__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("nextFrom"));
+                            }
+                            next_from__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(GetSignatureRequestIDsByEpochResponse {
                     request_ids: request_ids__.unwrap_or_default(),
+                    next_from: next_from__.unwrap_or_default(),
                 })
             }
         }
@@ -2466,11 +2576,23 @@ impl serde::Serialize for GetSignatureRequestsByEpochRequest {
         if self.epoch != 0 {
             len += 1;
         }
+        if self.page_size != 0 {
+            len += 1;
+        }
+        if !self.from.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("api.proto.v1.GetSignatureRequestsByEpochRequest", len)?;
         if self.epoch != 0 {
             #[allow(clippy::needless_borrow)]
             #[allow(clippy::needless_borrows_for_generic_args)]
             struct_ser.serialize_field("epoch", ToString::to_string(&self.epoch).as_str())?;
+        }
+        if self.page_size != 0 {
+            struct_ser.serialize_field("pageSize", &self.page_size)?;
+        }
+        if !self.from.is_empty() {
+            struct_ser.serialize_field("from", &self.from)?;
         }
         struct_ser.end()
     }
@@ -2483,11 +2605,16 @@ impl<'de> serde::Deserialize<'de> for GetSignatureRequestsByEpochRequest {
     {
         const FIELDS: &[&str] = &[
             "epoch",
+            "page_size",
+            "pageSize",
+            "from",
         ];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
             Epoch,
+            PageSize,
+            From,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -2510,6 +2637,8 @@ impl<'de> serde::Deserialize<'de> for GetSignatureRequestsByEpochRequest {
                     {
                         match value {
                             "epoch" => Ok(GeneratedField::Epoch),
+                            "pageSize" | "page_size" => Ok(GeneratedField::PageSize),
+                            "from" => Ok(GeneratedField::From),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -2530,6 +2659,8 @@ impl<'de> serde::Deserialize<'de> for GetSignatureRequestsByEpochRequest {
                     V: serde::de::MapAccess<'de>,
             {
                 let mut epoch__ = None;
+                let mut page_size__ = None;
+                let mut from__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Epoch => {
@@ -2540,10 +2671,26 @@ impl<'de> serde::Deserialize<'de> for GetSignatureRequestsByEpochRequest {
                                 Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
                             ;
                         }
+                        GeneratedField::PageSize => {
+                            if page_size__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("pageSize"));
+                            }
+                            page_size__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::From => {
+                            if from__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("from"));
+                            }
+                            from__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(GetSignatureRequestsByEpochRequest {
                     epoch: epoch__.unwrap_or_default(),
+                    page_size: page_size__.unwrap_or_default(),
+                    from: from__.unwrap_or_default(),
                 })
             }
         }
@@ -2561,9 +2708,15 @@ impl serde::Serialize for GetSignatureRequestsByEpochResponse {
         if !self.signature_requests.is_empty() {
             len += 1;
         }
+        if !self.next_from.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("api.proto.v1.GetSignatureRequestsByEpochResponse", len)?;
         if !self.signature_requests.is_empty() {
             struct_ser.serialize_field("signatureRequests", &self.signature_requests)?;
+        }
+        if !self.next_from.is_empty() {
+            struct_ser.serialize_field("nextFrom", &self.next_from)?;
         }
         struct_ser.end()
     }
@@ -2577,11 +2730,14 @@ impl<'de> serde::Deserialize<'de> for GetSignatureRequestsByEpochResponse {
         const FIELDS: &[&str] = &[
             "signature_requests",
             "signatureRequests",
+            "next_from",
+            "nextFrom",
         ];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
             SignatureRequests,
+            NextFrom,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -2604,6 +2760,7 @@ impl<'de> serde::Deserialize<'de> for GetSignatureRequestsByEpochResponse {
                     {
                         match value {
                             "signatureRequests" | "signature_requests" => Ok(GeneratedField::SignatureRequests),
+                            "nextFrom" | "next_from" => Ok(GeneratedField::NextFrom),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -2624,6 +2781,7 @@ impl<'de> serde::Deserialize<'de> for GetSignatureRequestsByEpochResponse {
                     V: serde::de::MapAccess<'de>,
             {
                 let mut signature_requests__ = None;
+                let mut next_from__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::SignatureRequests => {
@@ -2632,10 +2790,17 @@ impl<'de> serde::Deserialize<'de> for GetSignatureRequestsByEpochResponse {
                             }
                             signature_requests__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::NextFrom => {
+                            if next_from__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("nextFrom"));
+                            }
+                            next_from__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(GetSignatureRequestsByEpochResponse {
                     signature_requests: signature_requests__.unwrap_or_default(),
+                    next_from: next_from__.unwrap_or_default(),
                 })
             }
         }
@@ -2653,11 +2818,23 @@ impl serde::Serialize for GetSignaturesByEpochRequest {
         if self.epoch != 0 {
             len += 1;
         }
+        if self.page_size != 0 {
+            len += 1;
+        }
+        if !self.from.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("api.proto.v1.GetSignaturesByEpochRequest", len)?;
         if self.epoch != 0 {
             #[allow(clippy::needless_borrow)]
             #[allow(clippy::needless_borrows_for_generic_args)]
             struct_ser.serialize_field("epoch", ToString::to_string(&self.epoch).as_str())?;
+        }
+        if self.page_size != 0 {
+            struct_ser.serialize_field("pageSize", &self.page_size)?;
+        }
+        if !self.from.is_empty() {
+            struct_ser.serialize_field("from", &self.from)?;
         }
         struct_ser.end()
     }
@@ -2670,11 +2847,16 @@ impl<'de> serde::Deserialize<'de> for GetSignaturesByEpochRequest {
     {
         const FIELDS: &[&str] = &[
             "epoch",
+            "page_size",
+            "pageSize",
+            "from",
         ];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
             Epoch,
+            PageSize,
+            From,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -2697,6 +2879,8 @@ impl<'de> serde::Deserialize<'de> for GetSignaturesByEpochRequest {
                     {
                         match value {
                             "epoch" => Ok(GeneratedField::Epoch),
+                            "pageSize" | "page_size" => Ok(GeneratedField::PageSize),
+                            "from" => Ok(GeneratedField::From),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -2717,6 +2901,8 @@ impl<'de> serde::Deserialize<'de> for GetSignaturesByEpochRequest {
                     V: serde::de::MapAccess<'de>,
             {
                 let mut epoch__ = None;
+                let mut page_size__ = None;
+                let mut from__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Epoch => {
@@ -2727,10 +2913,26 @@ impl<'de> serde::Deserialize<'de> for GetSignaturesByEpochRequest {
                                 Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
                             ;
                         }
+                        GeneratedField::PageSize => {
+                            if page_size__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("pageSize"));
+                            }
+                            page_size__ = 
+                                Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
+                            ;
+                        }
+                        GeneratedField::From => {
+                            if from__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("from"));
+                            }
+                            from__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(GetSignaturesByEpochRequest {
                     epoch: epoch__.unwrap_or_default(),
+                    page_size: page_size__.unwrap_or_default(),
+                    from: from__.unwrap_or_default(),
                 })
             }
         }
@@ -2748,9 +2950,15 @@ impl serde::Serialize for GetSignaturesByEpochResponse {
         if !self.signatures.is_empty() {
             len += 1;
         }
+        if !self.next_from.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("api.proto.v1.GetSignaturesByEpochResponse", len)?;
         if !self.signatures.is_empty() {
             struct_ser.serialize_field("signatures", &self.signatures)?;
+        }
+        if !self.next_from.is_empty() {
+            struct_ser.serialize_field("nextFrom", &self.next_from)?;
         }
         struct_ser.end()
     }
@@ -2763,11 +2971,14 @@ impl<'de> serde::Deserialize<'de> for GetSignaturesByEpochResponse {
     {
         const FIELDS: &[&str] = &[
             "signatures",
+            "next_from",
+            "nextFrom",
         ];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
             Signatures,
+            NextFrom,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -2790,6 +3001,7 @@ impl<'de> serde::Deserialize<'de> for GetSignaturesByEpochResponse {
                     {
                         match value {
                             "signatures" => Ok(GeneratedField::Signatures),
+                            "nextFrom" | "next_from" => Ok(GeneratedField::NextFrom),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -2810,6 +3022,7 @@ impl<'de> serde::Deserialize<'de> for GetSignaturesByEpochResponse {
                     V: serde::de::MapAccess<'de>,
             {
                 let mut signatures__ = None;
+                let mut next_from__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Signatures => {
@@ -2818,10 +3031,17 @@ impl<'de> serde::Deserialize<'de> for GetSignaturesByEpochResponse {
                             }
                             signatures__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::NextFrom => {
+                            if next_from__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("nextFrom"));
+                            }
+                            next_from__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(GetSignaturesByEpochResponse {
                     signatures: signatures__.unwrap_or_default(),
+                    next_from: next_from__.unwrap_or_default(),
                 })
             }
         }

@@ -136,7 +136,11 @@ impl RelayClient {
         >,
         tonic::Status,
     > {
-        let request = tonic::Request::new(GetAggregationProofsByEpochRequest { epoch });
+        let request = tonic::Request::new(GetAggregationProofsByEpochRequest {
+            epoch,
+            page_size: 0,
+            from: String::new(),
+        });
         self.client.get_aggregation_proofs_by_epoch(request).await
     }
 
@@ -150,7 +154,11 @@ impl RelayClient {
         >,
         tonic::Status,
     > {
-        let request = tonic::Request::new(GetSignaturesByEpochRequest { epoch });
+        let request = tonic::Request::new(GetSignaturesByEpochRequest {
+            epoch,
+            page_size: 0,
+            from: String::new(),
+        });
         self.client.get_signatures_by_epoch(request).await
     }
 
@@ -164,7 +172,11 @@ impl RelayClient {
         >,
         tonic::Status,
     > {
-        let request = tonic::Request::new(GetSignatureRequestIDsByEpochRequest { epoch });
+        let request = tonic::Request::new(GetSignatureRequestIDsByEpochRequest {
+            epoch,
+            page_size: 0,
+            from: String::new(),
+        });
         self.client
             .get_signature_request_i_ds_by_epoch(request)
             .await
@@ -180,7 +192,11 @@ impl RelayClient {
         >,
         tonic::Status,
     > {
-        let request = tonic::Request::new(GetSignatureRequestsByEpochRequest { epoch });
+        let request = tonic::Request::new(GetSignatureRequestsByEpochRequest {
+            epoch,
+            page_size: 0,
+            from: String::new(),
+        });
         self.client.get_signature_requests_by_epoch(request).await
     }
 
@@ -382,6 +398,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 current_epoch,
                 proofs_data.aggregation_proofs.len()
             );
+            println!("Next page cursor (next_from): {:?}", proofs_data.next_from);
             for (index, proof) in proofs_data.aggregation_proofs.iter().take(3).enumerate() {
                 println!("Proof {}:", index + 1);
                 println!("  - Request ID: {}", proof.request_id);
@@ -404,6 +421,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 current_epoch,
                 signatures_data.signatures.len()
             );
+            println!("Next page cursor (next_from): {:?}", signatures_data.next_from);
         }
         Err(e) => {
             println!("Could not get signatures by epoch: {}", e.message());
@@ -464,6 +482,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 current_epoch,
                 ids_data.request_ids.len()
             );
+            println!("Next page cursor (next_from): {:?}", ids_data.next_from);
             for (index, request_id) in ids_data.request_ids.iter().take(5).enumerate() {
                 println!("  {}: {}", index + 1, request_id);
             }
@@ -483,6 +502,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 current_epoch,
                 requests_data.signature_requests.len()
             );
+            println!("Next page cursor (next_from): {:?}", requests_data.next_from);
             for (index, request) in requests_data.signature_requests.iter().take(3).enumerate() {
                 println!("Signature Request {}:", index + 1);
                 println!("  - Request ID: {}", request.request_id);
